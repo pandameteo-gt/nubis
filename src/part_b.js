@@ -79,9 +79,11 @@ function regionFor(p, hd, part) {
 
 // ---------------------------------------------------------------- cámara y vista
 const cam = { rx: 0, ry: 0, trx: 0, try: 0, zoom: 1, tzoom: 1, dist: 6, auto: false, mode: 'libre' };
+// ?encuadre=1.4 aleja la cámara (Nubis completo), p. ej. en el descansapantallas de Nubis App en pantallas bajas
+const ENCUADRE = Math.min(3, Math.max(0.5, parseFloat(new URLSearchParams(location.search).get('encuadre')) || 1));
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
-  const halfH = Math.max(1.02, 0.84 / camera.aspect);
+  const halfH = Math.max(1.02, 0.84 / camera.aspect) * ENCUADRE;
   cam.dist = halfH / Math.tan(camera.fov * Math.PI / 360); camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
