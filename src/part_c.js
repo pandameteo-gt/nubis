@@ -310,7 +310,6 @@ function frame(t) {
   const br = Math.sin(time * 2.0) * 0.008;
   const hopK = (time - hopT) / 0.55, hop = hopK >= 0 && hopK < 1 ? Math.sin(hopK * Math.PI) * 0.22 : 0;
   head.scale.set(1 + jig.s * 0.035, 1 + br - jig.s * 0.035, 1 + jig.s * 0.02); head.position.y = hop + Math.sin(time * 2.0) * 0.006;
-  const yEnc = -(ENCUADRE - 1) * 0.55; // con ?encuadre sube a Nubis por encima de los botones
   camera.position.set(0, yEnc, cam.dist / cam.zoom); camera.lookAt(0, yEnc, 0);
   shadow.material.opacity = clamp(1 - Math.abs(cam.rx) / 0.7, 0, 1); shadow.scale.setScalar(1 - Math.sin(time * 2) * 0.02);
   // uniformes de asas
