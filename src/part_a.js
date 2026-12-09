@@ -16,8 +16,10 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 // ---------------------------------------------------------------- renderer y escena
 const canvas = $('gl');
-const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+// ?ligero=1: resolución 1x, sin antialias y ~30 fps (pantallas pequeñas como la Echo Show en Nubis App)
+const LIGERO = new URLSearchParams(location.search).get('ligero') === '1';
+const renderer = new WebGLRenderer({ canvas, antialias: !LIGERO, alpha: true, powerPreference: LIGERO ? 'low-power' : 'high-performance' });
+let pixelRatio = LIGERO ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 renderer.setPixelRatio(pixelRatio); renderer.setClearColor(0x000000, 0);
 const scene = new Scene();
 const camera = new PerspectiveCamera(28, 1, 0.1, 60);

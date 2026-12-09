@@ -287,11 +287,13 @@ function stepHandles(dt) {
   jig.v += (-jig.s * 140 - jig.v * 5.5) * dt; jig.s += jig.v * dt;
 }
 const faceW = new Vector3(), topW = new Vector3();
+let lastDraw = 0;
 function frame(t) {
+  if (LIGERO && t - lastDraw < 30) { requestAnimationFrame(frame); return; } lastDraw = t;
   const dt = Math.min(0.05, (t - last) / 1000); last = t; time += dt;
   pollPad(dt);
   frameAvg = lerp(frameAvg, dt * 1000, 0.05);
-  if (frameAvg > 34 && quality > 0) { if (++slowFrames > 150) { quality--; slowFrames = 0; pixelRatio = Math.max(Math.min(1.5, window.devicePixelRatio || 1), quality === 1 ? 1.5 : 1.25); renderer.setPixelRatio(pixelRatio); resize(); } } else slowFrames = 0;
+  if (frameAvg > 34 && quality > 0 && !LIGERO) { if (++slowFrames > 150) { quality--; slowFrames = 0; pixelRatio = Math.max(Math.min(1.5, window.devicePixelRatio || 1), quality === 1 ? 1.5 : 1.25); renderer.setPixelRatio(pixelRatio); resize(); } } else slowFrames = 0;
   const kr = 1.8 * dt;
   if (keys.ArrowLeft || keys.ArrowRight || keys.ArrowUp || keys.ArrowDown) manualView();
   if (keys.ArrowLeft) { cam.try -= kr; spinEnergy += kr * 0.8; } if (keys.ArrowRight) { cam.try += kr; spinEnergy += kr * 0.8; }
