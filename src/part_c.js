@@ -1,6 +1,6 @@
 
 // pivote: Nubis gira sobre su centro de masa
-const inner = new Group(); head.add(inner); inner.add(body); inner.add(sweaterMesh); inner.add(glassesPivot); inner.position.set(0, 0.0, 0.12);
+const inner = new Group(); head.add(inner); inner.add(body); inner.add(sweaterMesh); inner.add(xmasMesh); inner.add(glassesPivot); inner.position.set(0, 0.0, 0.12);
 
 // ---------------------------------------------------------------- interacción
 const ptrs = new Map();
@@ -19,7 +19,11 @@ function onDown(e) {
   lastInput = time; wake();
   const x = e.clientX, y = e.clientY;
   ray.setFromCamera(toNDC(x, y), camera);
-  const gh = ray.intersectObjects(glassParts, false), bh = ready ? ray.intersectObjects([body, sweaterMesh], false) : [];
+  const gh = ray.intersectObjects(glassParts, false), bh = ready ? ray.intersectObjects(xmasMesh.visible ? [body, sweaterMesh, xmasMesh] : [body, sweaterMesh], false) : [];
+  const hh = hatPivot.visible ? ray.intersectObjects(hatParts, false) : [];
+  if (hh.length && (!bh.length || hh[0].distance < bh[0].distance) && (!gh.length || hh[0].distance < gh[0].distance)) {
+    ptrs.set(e.pointerId, { type: 'bg', x, y, lastX: x, lastY: y }); hat.wigV += 4; SFX.boing(0.7); express('happy', 1.2);
+    say(fromBag('gorro', ['¡Mi gorro navideño!', '¡Feliz Navidad!'])); countInteraction(); return; }
   if (gh.length && (!bh.length || gh[0].distance < bh[0].distance + 0.02)) { ptrs.set(e.pointerId, { type: 'glasses', x, y, sx: x, sy: y }); adjustGlasses(); countInteraction(); return; }
   if (!bh.length) {
     const bgs = [...ptrs.values()].filter(p => p.type === 'bg');
@@ -29,7 +33,7 @@ function onDown(e) {
     return;
   }
   const h0 = bh[0]; const a = h0.face.a; const hd = h0.object === body ? auxArr[a * 4 + 1] / 255 : 0, part = h0.object === body ? auxArr[a * 4 + 2] : 1;
-  if (h0.object === sweaterMesh) {   // suéter: es rígido → bamboleo de todo el cuerpo y se puede girar desde ahí
+  if (h0.object === sweaterMesh || h0.object === xmasMesh) {   // suéter: es rígido → bamboleo de todo el cuerpo y se puede girar desde ahí
     ptrs.set(e.pointerId, { type: 'bg', x, y, lastX: x, lastY: y }); jig.v += 1.6; SFX.boing(0.4); express('happy', 1.1);
     say(fromBag('sueter', ['¡Mi suéter del INSIVUMEH!', '¡Je, je, je!', '¡Abrigadito y listo!'])); countInteraction(); return; }
   const local = body.worldToLocal(h0.point.clone());
@@ -109,7 +113,7 @@ function adjustGlasses() { gl.adjust = 1; SFX.click(); express('pensativo', 1.2)
 function wake() { if (sleepy) { sleepy = false; express('surprise', 0.6); } nextYawn = time + 15; }
 function updFrozen() { const any = handles.some(h => h.frozen); $('soltar').classList.toggle('lit', any); U.uFrost.value = any ? 0.5 : 0; }
 function thawAll(sound = true) { let any = false; for (const h of handles) if (h.frozen) { h.frozen = false; h.home.set(0, 0, 0); any = true; }
-  updFrozen(); if (any && sound) { SFX.thaw(); SFX.boing(0.9); jig.v += 1.5; express('relief', 1.1); say('¡Ahh, libre!', { voice: false, force: true }); } }
+  updFrozen(); if (any && sound) { SFX.thaw(); SFX.boing(0.9); jig.v += 1.5; express('relief', 1.1); say('¡Soy libre!', { voice: false, force: true }); } }
 function resetAll() { thawAll(false); handles.length = 0; ptrs.clear(); squeakStop(); setView('frontal'); $('vista').value = 'frontal'; cam.tzoom = 1;
   gl.vel.set(0, 0, 0); gl.adjust = 0; stormT = 0; starsT = 0; dizzyUntil = 0; spinEnergy = 0; jig.s = jig.v = 0;
   express('happy', 1); SFX.jingle(); say('¡Como nuevo!', { voice: false, force: true }); }
@@ -128,6 +132,75 @@ $('sonido').addEventListener('click', () => { initAudio(); setSound(!getSound())
 $('ayuda').addEventListener('click', () => $('help').classList.remove('hidden'));
 $('helpClose').addEventListener('click', () => $('help').classList.add('hidden'));
 $('vista').addEventListener('change', e => { initAudio(); setView(e.target.value); });
+
+// ---------------------------------------------------------------- atuendo navideño (gorro rígido)
+const hatPivot = new Group(); inner.add(hatPivot); hatPivot.visible = false;
+const hatParts = []; const hat = { pos: new Vector3(), vel: new Vector3(), wig: 0, wigV: 0, anchor: new Vector3(), d: new Vector3() };
+function fluffy(geo, amp, freq) {
+  const p = geo.attributes.position, v = new Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i);
+    const n = Math.sin(v.x * freq * 1.3 + 1.7) * Math.sin(v.y * freq * 1.1 + 0.4) * Math.sin(v.z * freq * 0.9 + 2.1);
+    const len = v.length() || 1; v.multiplyScalar(1 + amp * n / len); p.setXYZ(i, v.x, v.y, v.z); }
+  geo.computeVertexNormals(); return geo;
+}
+function buildHat() {
+  const sec = rig.hat; const S0 = sec[1];                       // sección en y≈0.68
+  const yB = S0[0] + 0.02, aB = S0[1] * 0.98, bB = S0[2] * 0.98, cB = S0[3];
+  const furMat = new MeshPhysicalMaterial({ color: 0xffffff, roughness: 1, sheen: 1, sheenColor: 0xffffff, sheenRoughness: 0.6 });
+  const redMat = new MeshPhysicalMaterial({ color: 0xe3202a, roughness: 0.7, sheen: 0.6, sheenColor: 0xff9090, sheenRoughness: 0.5, side: 2 });
+  // cono rojo, con la punta caída hacia un lado
+  const H = 0.8, segY = 44, segR = 48, pos = [], idx = [];
+  const tipOff = (t) => new Vector3(0.44 * Math.pow(t, 2.4), H * t - 0.3 * Math.pow(t, 3), 0.02 * t);
+  const secAt = (y) => { // sección de la cabeza (a, b, c) interpolada; null si ya no hay cabeza
+    if (y > sec[sec.length - 1][0] + 0.05) return null;
+    let k = 0; while (k < sec.length - 2 && sec[k + 1][0] < y) k++;
+    const s0 = sec[k], s1 = sec[k + 1], u = Math.min(1, Math.max(0, (y - s0[0]) / (s1[0] - s0[0])));
+    return [s0[1] + (s1[1] - s0[1]) * u, s0[2] + (s1[2] - s0[2]) * u, s0[3] + (s1[3] - s0[3]) * u]; };
+  for (let j = 0; j <= segY; j++) { const t = j / segY, o = tipOff(t);
+    const taper = Math.pow(1 - t, 0.85) * 1.06; let ra = aB * taper, rb = bB * taper, cc = 0;
+    const s = secAt(yB + o.y); if (s && t < 0.75) { ra = Math.max(ra, s[0] + 0.045 - o.x * 0.5); rb = Math.max(rb, s[1] + 0.045); cc = s[2] - cB; }
+    for (let i = 0; i <= segR; i++) { const a = i / segR * Math.PI * 2; pos.push(o.x + Math.sin(a) * ra, o.y, o.z + cc * (1 - t) + Math.cos(a) * rb); } }
+  for (let j = 0; j < segY; j++) for (let i = 0; i < segR; i++) { const a = j * (segR + 1) + i, b = a + segR + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const coneGeo = new BufferGeometry(); coneGeo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); coneGeo.setIndex(idx); coneGeo.computeVertexNormals();
+  const cone = new Mesh(coneGeo, redMat); cone.position.set(0, 0.0, cB); hatPivot.add(cone); hatParts.push(cone);
+  // ribete de felpa (óvalo)
+  const pts = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2; pts.push(new Vector3(Math.sin(a) * (aB + 0.03), 0, cB + Math.cos(a) * (bB + 0.03))); }
+  const band = new Mesh(fluffy(new TubeGeometry(new CatmullRomCurve3(pts, true), 160, 0.088, 18, true), 0.011, 60), furMat); hatPivot.add(band); hatParts.push(band);
+  // pompón
+  const tp = tipOff(1); const pom = new Mesh(fluffy(new SphereGeometry(0.12, 40, 28), 0.014, 55), furMat); pom.position.set(tp.x + 0.02, tp.y - 0.02, cB + tp.z); hatPivot.add(pom); hatParts.push(pom);
+  // acebo (hojas y bayas) al frente, a la derecha del personaje
+  const leafShape = new Shape(); leafShape.moveTo(0, 0);
+  const L = 0.17, W = 0.06; for (let k = 0; k <= 6; k++) { const t = k / 6; leafShape.lineTo(t * L, Math.sin(t * Math.PI) * W + (k % 2 ? 0.014 : -0.004)); }
+  for (let k = 6; k >= 0; k--) { const t = k / 6; leafShape.lineTo(t * L, -Math.sin(t * Math.PI) * W - (k % 2 ? 0.014 : -0.004)); }
+  const leafGeo = new ExtrudeGeometry(leafShape, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 });
+  const leafMat = new MeshPhysicalMaterial({ color: 0x1f7a2e, roughness: 0.45, clearcoat: 0.6 });
+  const berryMat = new MeshPhysicalMaterial({ color: 0xd4141c, roughness: 0.25, clearcoat: 1 });
+  const holly = new Group(); const ang = -0.55;
+  holly.position.set(Math.sin(ang) * (aB + 0.12), 0.02, cB + Math.cos(ang) * (bB + 0.12)); holly.rotation.y = ang;
+  const l1 = new Mesh(leafGeo, leafMat); l1.rotation.z = 0.5; const l2 = new Mesh(leafGeo, leafMat); l2.rotation.z = Math.PI - 0.5; l2.position.x = -0.01;
+  holly.add(l1, l2);
+  for (const [x, y] of [[-0.02, 0.0], [0.025, -0.012], [0.0, -0.04]]) { const b = new Mesh(new SphereGeometry(0.03, 20, 14), berryMat); b.position.set(x, y, 0.03); holly.add(b); }
+  hatPivot.add(holly); holly.traverse(o => { if (o.isMesh) hatParts.push(o); });
+  hatPivot.position.set(0, yB, 0); hatPivot.rotation.z = -0.16; hatPivot.rotation.x = -0.06;
+  hat.anchor.set(0, 0.95, cB);
+}
+function hatUpdate(dt) {
+  if (!hatPivot.visible || !rig) return;
+  dispAt(hat.anchor, 1, hat.d);
+  const k = 220, c = 15; hat.vel.x += ((hat.d.x * 0.8 - hat.pos.x) * k - hat.vel.x * c) * dt; hat.vel.y += ((Math.max(0, hat.d.y) * 0.9 - hat.pos.y) * k - hat.vel.y * c) * dt;
+  hat.vel.z += ((hat.d.z * 0.6 - hat.pos.z) * k - hat.vel.z * c) * dt; hat.pos.addScaledVector(hat.vel, dt);
+  hat.wigV += (-hat.wig * 160 - hat.wigV * 5) * dt; hat.wig += hat.wigV * dt;
+  const yB = rig.hat[1][0] + 0.02; hatPivot.position.set(hat.pos.x, yB + hat.pos.y, hat.pos.z);
+  hatPivot.rotation.z = -0.16 + hat.wig * 0.25;
+}
+let outfit = 0;
+function setOutfit(o, announce) {
+  outfit = o; U.uOutfit.value = o; hatPivot.visible = o === 1; xmasMesh.visible = o === 1;
+  $('outfit').classList.toggle('on', o === 1); $('outfit').textContent = o === 1 ? 'Navidad' : 'Clásico';
+  try { localStorage.setItem('nubisOutfit', String(o)); } catch (e) {}
+  if (announce) { initAudio(); if (o === 1) { SFX.jingle(); hat.wigV += 3; express('felicidad', 1.6); hopT = time; say('¡Feliz Navidad!', { force: true }); } else { SFX.boing(0.5); express('happy', 1.2); jig.v += 1.2; } }
+}
+$('outfit').addEventListener('click', () => setOutfit(outfit ? 0 : 1, true));
 
 // enlaces: Nubis reacciona al abrirlos
 let hopT = -9;
@@ -231,7 +304,7 @@ function frame(t) {
   cam.ry = lerp(cam.ry, cam.try + tilt + sway, Math.min(1, dt * 5)); cam.rx = lerp(cam.rx, cam.trx + tiltX, Math.min(1, dt * 5));
   cam.zoom = lerp(cam.zoom, cam.tzoom, Math.min(1, dt * 5));
   head.rotation.set(cam.rx, cam.ry, dizzyWob, 'XYZ');
-  { const n = Math.min(24, Math.ceil(dt / (1 / 240))); const h = dt / n; for (let i = 0; i < n; i++) { stepHandles(h); if (ready) glassesUpdate(h); } }
+  { const n = Math.min(24, Math.ceil(dt / (1 / 240))); const h = dt / n; for (let i = 0; i < n; i++) { stepHandles(h); if (ready) { glassesUpdate(h); hatUpdate(h); } } }
   const br = Math.sin(time * 2.0) * 0.008;
   const hopK = (time - hopT) / 0.55, hop = hopK >= 0 && hopK < 1 ? Math.sin(hopK * Math.PI) * 0.22 : 0;
   head.scale.set(1 + jig.s * 0.035, 1 + br - jig.s * 0.035, 1 + jig.s * 0.02); head.position.y = hop + Math.sin(time * 2.0) * 0.006;
@@ -277,9 +350,10 @@ function frame(t) {
   if (storm.visible) { storm.position.set(topW.x, topW.y + 0.42 + Math.sin(time * 3) * 0.03, topW.z + 0.3);
     for (let i = 0; i < 40; i++) { const s = rainSeed[i]; s[1] = (s[1] + dt * 2.2) % 1; const yy = -0.12 - s[1] * 0.55; rainArr.set([s[0], yy, 0, s[0] - 0.01, yy - 0.06, 0], i * 6); }
     rainGeo.attributes.position.needsUpdate = true; const fl = (time * 2.3) % 1.6 < 0.12; bolt.visible = fl; if (fl && Math.random() < 0.05) SFX.thunder(); }
-  for (let i = 0; i < PN; i++) { const s = pSeed[i]; s[1] += dt * s[4]; if (s[1] > 3) s[1] = -3; pArr[i * 3] = s[0] + Math.sin(time * 0.3 + s[3]) * 0.3; pArr[i * 3 + 1] = s[1]; pArr[i * 3 + 2] = s[2]; }
+  for (let i = 0; i < PN; i++) { const s = pSeed[i]; s[1] += dt * s[4] * (outfit ? -1.6 : 1); if (s[1] > 3) s[1] = -3; if (s[1] < -3) s[1] = 3; pArr[i * 3] = s[0] + Math.sin(time * 0.3 + s[3]) * 0.3; pArr[i * 3 + 1] = s[1]; pArr[i * 3 + 2] = s[2]; }
   pGeo.attributes.position.needsUpdate = true;
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+{ let o = new Date().getMonth() === 11 ? 1 : 0; try { const s = localStorage.getItem('nubisOutfit'); if (s !== null) o = +s; } catch (e) {} setOutfit(o, false); }
 requestAnimationFrame(frame);

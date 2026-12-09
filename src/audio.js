@@ -36,21 +36,21 @@ const SFX = {
     o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(130, t + 0.6);
     l.frequency.value = 16; lg.gain.value = 40 * a; l.connect(lg).connect(o.frequency); env(g, t, 0.01, 0.12 + a * 0.08, 0.6);
     o.connect(g).connect(master); o.start(t); l.start(t); o.stop(t + 0.7); l.stop(t + 0.7); },
-  giggle() { if (!can('giggle', 0.7)) return; for (let i = 0; i < 6; i++) { const f = 980 - i * 60 + Math.random() * 70;
+  giggle() { if (vbuf['risa']) { if (!voiceBusy() && can('v_risa', 2.5)) playVoice('risa', 0.85); return; } if (!can('giggle', 0.7)) return; for (let i = 0; i < 6; i++) { const f = 980 - i * 60 + Math.random() * 70;
     osc('square', f, f * 0.78, 0.055, 0.035, i * 0.085, 2600); osc('sine', f * 1.5, f * 1.15, 0.055, 0.05, i * 0.085); } },
-  laugh() { if (vbuf['risa'] && !voiceBusy() && can('v_risa', 2.5)) { playVoice('risa', 0.9); return; } if (!can('laugh', 1.2)) return; for (let i = 0; i < 10; i++) { const f = 900 - i * 35 + (i % 2) * 120;
+  laugh() { if (vbuf['risa']) { if (!voiceBusy() && can('v_risa', 2.5)) playVoice('risa', 0.9); return; } if (!can('laugh', 1.2)) return; for (let i = 0; i < 10; i++) { const f = 900 - i * 35 + (i % 2) * 120;
     osc('square', f, f * 0.75, 0.07, 0.035, i * 0.11, 2400); osc('sine', f * 1.5, f, 0.07, 0.05, i * 0.11); } },
-  surprise() { if (vbuf['sorpresa'] && !voiceBusy() && can('v_sorpresa', 5)) { playVoice('sorpresa', 0.9); return; } if (!can('surprise', 0.8)) return; osc('sine', 420, 1100, 0.22, 0.14); osc('triangle', 840, 1700, 0.18, 0.05, 0.02); },
-  yawn() { if (vbuf['bostezo'] && !voiceBusy() && can('v_bostezo', 3)) { playVoice('bostezo', 0.25); return; } if (!can('yawn', 3)) return; const t = AC.currentTime, o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
+  surprise() { if (vbuf['sorpresa']) { if (!voiceBusy() && can('v_sorpresa', 5)) playVoice('sorpresa', 0.9); return; } if (!can('surprise', 0.8)) return; osc('sine', 420, 1100, 0.22, 0.14); osc('triangle', 840, 1700, 0.18, 0.05, 0.02); },
+  yawn() { if (vbuf['bostezo']) { if (!voiceBusy() && can('v_bostezo', 3)) playVoice('bostezo', 0.25); return; } if (!can('yawn', 3)) return; const t = AC.currentTime, o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(330, t); o.frequency.linearRampToValueAtTime(390, t + 0.5); o.frequency.exponentialRampToValueAtTime(190, t + 1.6);
     f.type = 'bandpass'; f.Q.value = 3; f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(1100, t + 0.6); f.frequency.exponentialRampToValueAtTime(450, t + 1.6);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
     o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 1.8); noise(1.2, 0.008, 'bandpass', 1500, 0.3, 500); },
-  dizzy() { if (vbuf['mareo'] && !voiceBusy() && can('v_mareo', 3)) { playVoice('mareo', 0.9); return; } if (!can('dizzy', 2)) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain();
+  dizzy() { if (vbuf['mareo']) { if (!voiceBusy() && can('v_mareo', 3)) playVoice('mareo', 0.9); return; } if (!can('dizzy', 2)) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(), l = AC.createOscillator(), lg = AC.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(260, t + 1.4); l.frequency.value = 7; lg.gain.value = 70;
     l.connect(lg).connect(o.frequency); env(g, t, 0.02, 0.12, 1.4); o.connect(g).connect(master); o.start(t); l.start(t); o.stop(t + 1.5); l.stop(t + 1.5);
     [1568, 1976, 2349].forEach((fq, i) => osc('sine', fq, null, 0.25, 0.04, 0.2 + i * 0.18)); },
-  relief() { if (vbuf['alivio'] && !voiceBusy() && can('v_alivio', 3)) { playVoice('alivio', 0.9); return; } if (!can('relief', 0.8)) return; noise(0.45, 0.06, 'bandpass', 1800, 0, 500); osc('sine', 520, 380, 0.3, 0.06, 0.05); },
+  relief() { /* sin suspiro: las onomatopeyas de TTS no suenan naturales */ },
   twinkle() { if (!can('twinkle', 1.5)) return; [2093, 2637, 3136, 2637, 3520].forEach((f, i) => osc('sine', f, null, 0.3, 0.05, i * 0.07)); },
   click() { if (!can('click', 0.3)) return; noise(0.03, 0.15, 'highpass', 3000); noise(0.03, 0.12, 'highpass', 3500, 0.12); osc('sine', 1300, 1700, 0.05, 0.05, 0.12); },
   freeze() { if (!can('freeze', 0.2)) return; osc('sine', 1500, 2600, 0.08, 0.15); [2093, 2637, 3136, 4186].forEach((f, i) => osc('sine', f, null, 0.4, 0.045, 0.04 + i * 0.05)); },
@@ -80,11 +80,11 @@ export const VOCES = {
   hola: '¡Hola, soy Nubis!', jejeje: '¡Je, je, je!', mis_cachetes: '¡Mis cachetes!', cosquillas: '¡Eso me hizo cosquillas!',
   pronostico: '¡Pronóstico de muchas cosquillas!', chicle: '¡Soy una nube, no un chicle!', evaporando: '¡Me estoy evaporando!',
   lentes: '¡Cuidado con mis lentes!', turbulencia: '¡Qué turbulencia!', se_nublo: '¡Uy, se nubló!', alerta: '¡Alerta de tormenta!',
-  fiuuu: '¡Fiuuu!', ahh_mejor: '¡Ahh, mejor!', otra_vez: '¡Otra vez!', sueter: '¡Mi suéter del INSIVUMEH!', abrigadito: '¡Abrigadito y listo!',
-  fijado: '¡Fijado!', libre: '¡Ahh, libre!', como_nuevo: '¡Como nuevo!',
-  bingo: '¡Bingo!', mision: '¡A la misión meteorológica!', linktree: '¡Enlaces de interés!', adviento: '¡Vamos a abrir el calendario de Adviento!', bot: '¡Pregúntale a Nubis Bot!'
+  otra_vez: '¡Otra vez!', sueter: '¡Mi suéter del INSIVUMEH!', abrigadito: '¡Abrigadito y listo!',
+  fijado: '¡Fijado!', soy_libre: '¡Soy libre!', que_alivio: '¡Qué alivio!', mucho_mejor: '¡Mucho mejor!', como_nuevo: '¡Como nuevo!',
+  bingo: '¡Bingo!', mision: '¡A la misión meteorológica!', linktree: '¡Enlaces de interés!', adviento: '¡Vamos a abrir el calendario de Adviento!', bot: '¡Pregúntale a Nubis Bot!', navidad: '¡Feliz Navidad!', gorro: '¡Mi gorro navideño!'
 };
-const EXTRAS = ['risa', 'bostezo', 'sorpresa', 'alivio', 'mareo'];   // sonidos de voz opcionales
+const EXTRAS = ['risa', 'bostezo', 'sorpresa', 'mareo'];   // sonidos de voz opcionales
 const byText = Object.fromEntries(Object.entries(VOCES).map(([k, v]) => [v, k]));
 const vbuf = {}; let vsrc = null, vEnd = 0;
 const voiceBusy = () => AC && AC.currentTime < vEnd;
@@ -108,7 +108,7 @@ function say(text, { voice = true, force = false } = {}) {
   const b = $('bubble'); b.textContent = text; b.classList.add('show'); clearTimeout(bubbleT); bubbleT = setTimeout(() => b.classList.remove('show'), 2000);
   if (!soundOn || !AC) return;
   const id = byText[text]; if (id && playVoice(id)) return;
-  if (!voice) return;
+  return;   // sin voz del sistema: Nubis solo habla con sus grabaciones (si falta una, solo la burbuja)
   if (esVoice) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[¡!¿?«»]/g, ''));
     u.voice = esVoice; u.lang = esVoice.lang; u.pitch = 1.9; u.rate = 1.12; speechSynthesis.speak(u); } catch (e) { babble(text); } }
   else babble(text);
@@ -119,7 +119,7 @@ const LINES = {
   lentes: ['¡Cuidado con mis lentes!'],
   mareo: ['¡Qué turbulencia!'],
   tormenta: ['¡Pronóstico de muchas cosquillas!', '¡Uy, se nubló!', '¡Alerta de tormenta!'],
-  suelta: ['¡Fiuuu!', '¡Ahh, mejor!', '¡Otra vez!'],
+  suelta: ['¡Qué alivio!', '¡Mucho mejor!', '¡Otra vez!'],
   hola: ['¡Hola, soy Nubis!']
 };
 

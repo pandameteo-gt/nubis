@@ -19,7 +19,7 @@ function loadModel() { return new Promise((res, rej) => { const s = document.cre
   const [buf, rigJ, tex, logoTex] = await Promise.all([loadModel(), fetch('rig.json').then(r => r.json()), loadTex('nubis_base.webp'), loadTex('logo.webp')]);
   rig = rigJ; U.map.value = tex; U.logo.value = logoTex; U.uLogoC.value.set(rig.logo.c[0], rig.logo.c[1]); U.uLogoR.value = rig.logo.r;
   const dv = new DataView(buf);
-  const magic = String.fromCharCode(...new Uint8Array(buf, 0, 4)); if (magic !== 'NUB4') throw new Error('modelo inválido');
+  const magic = String.fromCharCode(...new Uint8Array(buf, 0, 4)); if (magic !== 'NUB5') throw new Error('modelo inválido');
   function parseMesh(off) {
     const n = dv.getUint32(off, true), ni = dv.getUint32(off + 4, true), i32 = dv.getUint32(off + 8, true);
     const lo = [0, 1, 2].map(i => dv.getFloat32(off + 12 + i * 4, true)), sc = [0, 1, 2].map(i => dv.getFloat32(off + 24 + i * 4, true));
@@ -37,11 +37,13 @@ function loadModel() { return new Promise((res, rej) => { const s = document.cre
     g.computeBoundingSphere(); g.computeBoundingBox();
     return { g, n, pos, ex, ex2, off };
   }
-  const B = parseMesh(4), SW = parseMesh(B.off);
+  const B = parseMesh(4), SW = parseMesh(B.off), XM = parseMesh(SW.off);
+  xmasMesh.geometry = XM.g;
   for (const k of ['position', 'normal', 'aux', 'aux2']) geo.setAttribute(k, B.g.attributes[k]); geo.setIndex(B.g.index); geo.computeBoundingSphere(); geo.computeBoundingBox();
   sweaterMesh.geometry = SW.g;
   const ex = B.ex, ex2 = B.ex2, n = B.n, pos = B.pos;
   U.uArt.value.set(rig.art.k, rig.art.yn, rig.art.yImg, rig.art.xImg); SU.uArt.value.copy(U.uArt.value);
+  U.uHem.value = rig.hem; U.uCN.value = rig.cn; buildHat();
   NVERT = n; restPos = pos; auxArr = ex; auxArr2 = ex2;
   GC.z = rig.gz; BEND = rig.bend; buildFrames(); glasses.rotation.x = Math.atan(rig.tilt || 0);
   buildTemples();

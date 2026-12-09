@@ -48,15 +48,15 @@ const U = {
   uLook: { value: new Vector2() }, uLid: { value: 0 }, uEyeMode: { value: 0 }, uEyeScale: { value: 1 },
   uSmile: { value: 1 }, uWide: { value: 1 }, uOpen: { value: 0 }, uLaugh: { value: 0 }, uWave: { value: 0 },
   uBlush: { value: 0.6 }, uFrost: { value: 0 }, uLogoC: { value: new Vector2() }, uLogoR: { value: 0.1 },
-  uProj: { value: 0 }, uArt: { value: new Vector4(1, 0, 0, 0) }
+  uProj: { value: 0 }, uArt: { value: new Vector4(1, 0, 0, 0) }, uOutfit: { value: 0 }, uHem: { value: -0.72 }, uCN: { value: -0.07 }
 };
 const VS = `
 attribute vec4 aux;           // ao, cabeza, parte, frente
 attribute vec4 aux2;          // suéter (rígido)
 uniform vec4 uHC[${MAXH}]; uniform vec4 uHO[${MAXH}]; uniform int uHN;
-varying vec3 vRest; varying vec3 vRN; varying vec3 vWN; varying vec3 vWP; varying vec4 vAux; varying float vSw;
+varying vec3 vRest; varying vec3 vRN; varying vec3 vWN; varying vec3 vWP; varying vec4 vAux; varying float vSw; varying float vHide;
 void main(){
-  vec3 p = position; vSw = aux2.x; vec3 disp = vec3(0.); mat3 J = mat3(1.); float hd = aux.y;
+  vec3 p = position; vSw = aux2.x; vHide = aux2.y; vec3 disp = vec3(0.); mat3 J = mat3(1.); float hd = aux.y;
   for(int i=0;i<${MAXH};i++){ if(i>=uHN) break;
     vec3 d = p-uHC[i].xyz; float r=uHC[i].w; float L=length(d); float q=L/r; if(q>=1.) continue;
     float m = (uHO[i].w>0.5 ? smoothstep(0.25,0.75,hd) : 1.-smoothstep(0.25,0.75,hd)) * (1.-smoothstep(0.15,0.6,aux2.x));
@@ -73,8 +73,8 @@ void main(){
 const FS = `
 uniform sampler2D map; uniform sampler2D logo; uniform float uTime; uniform vec2 uLook; uniform float uLid; uniform int uEyeMode;
 uniform float uEyeScale; uniform float uSmile; uniform float uWide; uniform float uOpen; uniform float uLaugh; uniform float uWave;
-uniform float uBlush; uniform float uFrost; uniform vec2 uLogoC; uniform float uLogoR; uniform float uProj; uniform vec4 uArt;
-varying vec3 vRest; varying vec3 vRN; varying vec3 vWN; varying vec3 vWP; varying vec4 vAux; varying float vSw;
+uniform float uBlush; uniform float uFrost; uniform vec2 uLogoC; uniform float uLogoR; uniform float uProj; uniform vec4 uArt; uniform float uOutfit; uniform float uHem; uniform float uCN;
+varying vec3 vRest; varying vec3 vRN; varying vec3 vWN; varying vec3 vWP; varying vec4 vAux; varying float vSw; varying float vHide;
 const vec3 INK = vec3(0.07,0.055,0.05);
 const vec3 LK = normalize(vec3(-0.35,0.55,0.78));
 float ell(vec2 p, vec2 c, vec2 r){ vec2 d=(p-c)/r; return dot(d,d); }
@@ -120,6 +120,7 @@ vec3 mouth(vec3 col, vec2 p){
   return col;
 }
 void main(){
+  if(uProj<0.5 && vHide>0.5) discard;   // torso oculto bajo el suéter
   vec3 nW = normalize(vWN); if(!gl_FrontFacing) nW = -nW;
   vec3 V = vec3(0.,0.,1.);
   float ao = vAux.x, hd = vAux.y; int part = int(vAux.z*255.+0.5); float fr = vAux.w;
@@ -134,6 +135,9 @@ void main(){
   float faceM = fr * smoothstep(0.1,0.45,normalize(vRN).z) * smoothstep(0.5,0.8,hd) * (1.-smoothstep(0.8,1.0,length((pimg-vec2(0.494,0.395))/vec2(0.42,0.24))));
   float wf = uProj * fr * smoothstep(0.1,0.45,normalize(vRN).z) * smoothstep(0.35,0.75,t.a) * (part==6 ? 0. : 1.);
   wf *= 1.-creamT;
+  // la tela azul del dibujo se sustituye por el azul liso 3D: solo se imprimen letras, íconos y logo
+  float fabricT = smoothstep(0.12,0.28,t.b-t.r)*(1.-smoothstep(0.55,0.75,t.r+t.g));
+  wf *= 1.-fabricT;
   // albedo procedural
   float blueW = uProj; bool blue = blueW>0.5;
   vec3 proc, procB, procW;
@@ -141,8 +145,30 @@ void main(){
     vec3 q = vRest*vec3(1.,1.,1.);
     float rib = part==2 ? sin(atan(q.x,q.z+0.07)*90.) : part>=5 ? sin(q.x*260.) : sin(q.x*150.+sin(q.y*40.)*1.5);
     float n = vnoise(vRest*90.)*0.6+vnoise(vRest*240.)*0.4;
-    procB = vec3(0.035,0.39,0.75)*(0.9+0.07*rib+0.12*(n-0.5));
+    procB = vec3(0.05,0.44,0.86)*(0.985+0.012*rib+0.02*(n-0.5));
     procW = vec3(0.99,0.962,0.905)*(0.985+0.03*vnoise(vRest*25.));
+    if(uProj>0.5){
+      vec3 GOLD = vec3(0.98,0.74,0.12), RED = vec3(0.82,0.08,0.1), GRN = vec3(0.04,0.48,0.2);
+      float knit = 0.985+0.015*rib;
+      if(part==6) procB = (uOutfit>0.5 ? GOLD : vec3(0.06,0.42,0.82))*(0.9+0.1*n);
+      if(part==8) procB = GOLD*(0.9+0.1*n);
+      if(part==7){ float st = fract(vRest.y/0.075); procB = (st<0.5 ? RED : GRN)*knit; if(abs(st-0.5)<0.04 || st<0.04) procB = GOLD*knit; }
+      if(uOutfit>0.5 && part==1){
+        float h = vRest.y-uHem;
+        if(h<0.15){
+          float ang = atan(vRest.x, vRest.z-uCN); float s = ang*0.55; float cw = 0.085;
+          float cu = fract(s/cw), ci = floor(s/cw); float v = (h-0.032)/0.076;
+          vec3 c = h<0.022 ? RED : h<0.031 ? GOLD : h<0.108 ? GRN : h<0.117 ? GOLD : h<0.14 ? RED : procB;
+          if(h>0.031 && h<0.108){
+            vec2 q = vec2(cu-0.5, v-0.5);
+            if(mod(ci,2.)<0.5){ float r = length(q); float a = atan(q.y,q.x); float arm = abs(sin(a*3.));
+              if(r<0.34 && (arm<0.12*(0.34/max(r,0.04)) || r<0.07)) c = GOLD; }
+            else { float dd = abs(q.x)+abs(q.y); if(abs(dd-0.27)<0.05) c = vec3(0.98,0.52,0.1); if(dd<0.08) c = GOLD; }
+          }
+          procB = c*knit*(0.95+0.08*(n-0.5));
+        }
+      }
+    }
     proc = mix(procW, procB, blueW);
   }
   float L = lit(nW), L0 = lit(normalize(vRN));
@@ -150,13 +176,15 @@ void main(){
   vec3 colP = proc * mix(mix(vec3(0.74,0.75,0.8), vec3(1.0), smoothstep(0.2,0.95,sh)) * (0.9+0.1*sh), vec3(sh), blueW);
   vec3 colT = t.rgb * clamp(L/max(L0,0.25),0.55,1.45);
   // logo oficial (calcomanía)
-  colT *= 0.95+0.05*sin(vRest.x*150.+sin(vRest.y*40.)*1.5);
   vec2 dl = (img-uLogoC)/uLogoR;
+  float dlr = length(dl);
+  if(uProj>0.5 && (part==5 || part==6 || dlr<1.6)) wf = 0.;   // cola de la bufanda: tela lisa + logo oficial (sin el dibujo viejo)
   vec3 col = mix(colP, colT, wf);
   // logo oficial encima de todo (no depende de la máscara del arte)
   float lw = uProj * fr * smoothstep(0.05,0.35,normalize(vRN).z);
   if(lw>0.01 && dot(dl,dl)<1.05){ vec4 lg = texture2D(logo, dl*0.5+0.5, -0.8);
-    col = mix(col, lg.rgb*clamp(L/max(L0,0.25),0.75,1.3), lg.a*lw); }
+    float pr = 1.0;
+    col = mix(col, lg.rgb*pr*clamp(L/max(L0,0.25),0.75,1.3), lg.a*lw); }
   // cara
   float face = faceM*(1.-uProj);
   if(face>0.01){
@@ -181,6 +209,7 @@ const body = new Mesh(geo, bodyMat); body.frustumCulled = false; head.add(body);
 const SU = { ...U, uHN: { value: 0 }, uProj: { value: 1 }, uArt: { value: new Vector4(1, 0, 0, 0) }, uFrost: { value: 0 } };
 const sweaterMat = new ShaderMaterial({ uniforms: SU, vertexShader: VS, fragmentShader: FS, side: 2 });
 const sweaterMesh = new Mesh(new BufferGeometry(), sweaterMat); sweaterMesh.frustumCulled = false;
+const xmasMesh = new Mesh(new BufferGeometry(), sweaterMat); xmasMesh.frustumCulled = false; xmasMesh.visible = false;
 // sombra de oclusión: la malla de reposo se usa para tocar (raycast)
 let rig = null, ready = false, NVERT = 0, restPos = null, auxArr = null, auxArr2 = null;
 
