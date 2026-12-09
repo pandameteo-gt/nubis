@@ -46,6 +46,7 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Bal
 #outfit{height:34px;padding:0 14px;border-radius:17px;border:1px solid var(--line);background:var(--glass);color:#fff;font:800 13px inherit;font-family:inherit;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #outfit.on{background:linear-gradient(90deg,#c8141c,#1f7a2e);border-color:#ffd23c}
 #outfit:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+#modo{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:#fff;font:700 12px inherit;font-family:inherit;cursor:pointer}
 #zzz{position:fixed;left:58%;top:22%;font-weight:800;font-size:30px;opacity:0;transition:opacity .4s;pointer-events:none;text-shadow:0 2px 0 #062a6b}
 #zzz.on{opacity:1;animation:zz 2s ease-in-out infinite}@keyframes zz{50%{transform:translate(10px,-12px) scale(1.15)}}
 #sonido .x{display:none}#sonido.off .x{display:block}#sonido.off .w{display:none}
@@ -64,7 +65,8 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Bal
   <option value="libre">Vista libre</option><option value="frontal">Frontal 0°</option><option value="tres">Tres cuartos 45°</option>
   <option value="derecha">Lateral derecha 90°</option><option value="posterior">Posterior 180°</option><option value="izquierda">Lateral izquierda 270°</option>
   <option value="superior">Superior</option><option value="inferior">Inferior</option><option value="auto">Rotación 360°</option></select>
-  <button id="outfit" aria-label="Cambiar atuendo">Clásico</button></div>
+  <button id="outfit" aria-label="Cambiar atuendo">Clásico</button>
+  <button id="modo" aria-label="Cambiar entre 2D y 3D">Ver en 2D</button></div>
 <div id="zzz">z<small>z</small>Z</div>
 
 <style>
@@ -151,6 +153,21 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Bal
   </ul>
   <button id="helpClose">¡A jugar!</button>
 </div>
-<script src="app.js"></script>
+<script>
+(function(){
+  var q = location.search, modo = null;
+  try { modo = localStorage.getItem('nubisModo'); } catch (e) {}
+  if (/modo=2d/.test(q)) modo = '2d'; if (/modo=3d/.test(q)) modo = '3d';
+  var movil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900);
+  if (/render/.test(q)) modo = '3d';
+  if (!modo) modo = movil ? '2d' : '3d';
+  window.NUBIS_MODO = modo;
+  var b = document.getElementById('modo'); if (b) { b.textContent = modo === '2d' ? 'Ver en 3D' : 'Ver en 2D'; b.onclick = function(){
+    // dentro de Nubis App (descansapantallas) el 3D se abre afuera, en el navegador
+    if (window.top !== window && modo === '2d') { try { window.parent.postMessage({ nubis: 'abrir-externo', url: location.origin + location.pathname + '?modo=3d' }, '*'); } catch (e) {} return; }
+    try { localStorage.setItem('nubisModo', modo === '2d' ? '3d' : '2d'); } catch (e) {} location.reload(); }; }
+  var s = document.createElement('script'); s.src = modo === '2d' ? 'app2d.js' : 'app.js'; document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
