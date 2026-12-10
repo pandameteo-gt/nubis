@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nubis en tres estilos</title>
+<meta name="claude:search" content="Galería para comparar a Nubis, la nube mascota de lentes negros, en tres estilos: caricatura 2D con sprites, 3D en alta definición que se estira con el dedo, y un nuevo atuendo de elfo navideño que gira en ocho vistas. Pestañas arriba sobre un cielo azul.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón y ordenado, como una vitrina de juguetería con tres repisas.
+   IDEA: el selector de personaje de un videojuego: tres versiones del mismo héroe.
+   PICTURE: cada estilo ocupa toda la pantalla bajo las pestañas, en vivo.
+   COLOUR+TYPE: azul atmosférico INSIVUMEH, crema de Nubis, rojo y verde navideño de acento; Baloo 2.
+   LAYOUT: barra de pestañas arriba; debajo, el estilo elegido a pantalla completa. */
+:root{color-scheme:dark;--a1:#0a3f9c;--ink:#fff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a3f9c;color:var(--ink);font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#barra{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:6px;padding:0 10px;z-index:5;
+  background:linear-gradient(180deg,#072e74,#0a3f9c);box-shadow:0 2px 12px rgba(0,0,0,.25);overflow-x:auto}
+#barra b{font-weight:800;font-size:19px;margin-right:6px;flex:none}
+.tab{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;
+  font:800 14px "Baloo 2",system-ui,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:#fff;color:#0a3f9c;border-color:#fff}
+.tab:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+.tab small{font-weight:600;opacity:.75;margin-left:4px}
+#marco{position:fixed;top:56px;left:0;right:0;bottom:0}
+#marco iframe{width:100%;height:100%;border:0;display:block}
+#nota{position:fixed;left:10px;bottom:8px;font-size:13px;opacity:.75;pointer-events:none;z-index:4}
+@media (max-width:520px){#barra b{display:none}.tab small{display:none}}
+</style>
+<nav id="barra" role="tablist" aria-label="Estilos de Nubis">
+  <b>NUBIS</b>
+  <button class="tab" role="tab" data-v="caricatura" aria-selected="true">Caricatura<small>2D</small></button>
+  <button class="tab" role="tab" data-v="alta-definicion" aria-selected="false">Alta definición<small>3D</small></button>
+  <button class="tab" role="tab" data-v="elfo" aria-selected="false">Elfo<small>nuevo</small></button>
+</nav>
+<main id="marco"></main>
+<div id="nota"></div>
+<script>
+{
+  // solo un estilo cargado a la vez: el 3D es pesado
+  const V = { 'caricatura': ['index.html?modo=2d', 'Estira, gira y juega con Nubis.'],
+              'alta-definicion': ['index.html?modo=3d', 'Versión 3D completa: tarda unos segundos en cargar.'],
+              'elfo': ['elfo.html', 'Vista previa del atuendo elfo: 8 vistas, arrastra para girarlo.'] };
+  const marco = document.getElementById('marco'), nota = document.getElementById('nota');
+  function ir(v) {
+    if (!V[v]) v = 'caricatura';
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.v === v));
+    marco.textContent = ''; const f = document.createElement('iframe'); f.src = V[v][0]; f.title = 'Nubis: ' + v; f.allow = 'autoplay';
+    marco.appendChild(f); nota.textContent = V[v][1];
+    clearTimeout(ir.t); ir.t = setTimeout(() => { nota.textContent = ''; }, 5000);
+    if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  }
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => ir(t.dataset.v));
+  addEventListener('hashchange', () => ir(location.hash.slice(1)));
+  // el botón «Ver en 3D / 2D» de la página de Nubis cambia de pestaña
+  addEventListener('message', e => { if (e.data && e.data.nubis === 'abrir-externo') ir('alta-definicion'); });
+  ir(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

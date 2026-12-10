@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nubis elfo</title>
+<meta name="claude:search" content="Visor giratorio de Nubis con atuendo de elfo navideño: gorro rojo, bufanda y guantes de pelo verde y zapatos de elfo. Se arrastra para girarlo en ocho vistas o se deja girando solo, sobre un cielo azul con nieve.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juguetón, como un juguete de vinil en vitrina.
+   IDEA: un tocadiscos giratorio de juguetería: Nubis elfo sobre una base que gira.
+   PICTURE: Nubis enorme al centro, sombra en el piso, nieve cayendo.
+   COLOUR+TYPE: mismo cielo azul de NUBIS, verde elfo de acento, Baloo 2.
+   LAYOUT: Nubis al centro; título arriba a la izquierda; controles abajo. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;color:#fff;font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(120% 80% at 50% 28%,#6fc0ff 0%,#2a86e8 38%,#0d4fb4 72%,#072e74 100%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#brand{position:fixed;top:12px;left:16px;line-height:1;pointer-events:none;z-index:3}
+#brand b{display:block;font-weight:800;font-size:22px;text-shadow:0 2px 0 rgba(5,35,95,.55)}
+#brand span{font-size:13px;opacity:.85;font-weight:600}
+#escena{position:fixed;inset:0;display:grid;place-items:center;touch-action:none;cursor:grab}
+#escena:active{cursor:grabbing}
+#piso{position:absolute;left:50%;bottom:calc(9% + 4px);width:min(42vh,62vw);height:min(6vh,40px);transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(4,24,70,.45),rgba(4,24,70,0))}
+#nubis{position:relative;height:min(78vh,118vw);aspect-ratio:384/512;margin-top:-2vh}
+#nubis img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0;transition:opacity .16s linear;pointer-events:none;-webkit-user-drag:none}
+#nubis img.on{opacity:1}
+#nieve{position:fixed;inset:0;pointer-events:none}
+#ctrl{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:3}
+.pill{height:42px;min-width:44px;padding:0 14px;border-radius:21px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;
+  font:800 14px "Baloo 2",system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pill:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+.pill.on{background:linear-gradient(90deg,#c8141c,#1f8a3a);border-color:#ffd23c}
+#vista{position:fixed;top:14px;right:16px;font-weight:700;font-size:14px;opacity:.9;z-index:3}
+@media (orientation:landscape) and (max-height:520px){#nubis{height:84vh}#ctrl{left:auto;right:12px;transform:none;flex-direction:column}}
+</style>
+<div id="brand"><b>NUBIS</b><span>Atuendo elfo</span></div>
+<div id="vista" aria-live="polite">Frente</div>
+<canvas id="nieve"></canvas>
+<div id="escena" aria-label="Arrastra para girar a Nubis">
+  <div id="piso"></div>
+  <div id="nubis"></div>
+</div>
+<div id="ctrl">
+  <button class="pill" id="izq" aria-label="Girar a la izquierda">⟲</button>
+  <button class="pill on" id="auto" aria-pressed="true">Girando</button>
+  <button class="pill" id="der" aria-label="Girar a la derecha">⟳</button>
+</div>
+<script>
+{
+  // orden de giro (sentido horario visto desde arriba)
+  const V = [['01_frente','Frente'],['02_tres_cuartos_der','Tres cuartos'],['03_perfil_der','Perfil'],['04_tres_cuartos_post_der','Tres cuartos atrás'],
+             ['05_espalda','Espalda'],['06_tres_cuartos_post_izq','Tres cuartos atrás'],['07_perfil_izq','Perfil'],['08_tres_cuartos_izq','Tres cuartos']];
+  const box = document.getElementById('nubis'), lab = document.getElementById('vista');
+  const imgs = V.map(([f, n]) => { const i = new Image(); i.src = 'elfo/nubis_elfo_' + f + '.png'; i.alt = 'Nubis elfo, vista ' + n; box.appendChild(i); return i; });
+  let cur = 0, auto = true, timer = null;
+  function show(k) { cur = (k + V.length) % V.length; imgs.forEach((im, j) => im.classList.toggle('on', j === cur)); lab.textContent = V[cur][1]; }
+  function tick() { show(cur + 1); }
+  function setAuto(on) { auto = on; const b = document.getElementById('auto'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Girando' : 'Girar solo';
+    clearInterval(timer); if (on) timer = setInterval(tick, 700); }
+  document.getElementById('izq').onclick = () => { setAuto(false); show(cur - 1); };
+  document.getElementById('der').onclick = () => { setAuto(false); show(cur + 1); };
+  document.getElementById('auto').onclick = () => setAuto(!auto);
+  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { setAuto(false); show(cur - 1); } if (e.key === 'ArrowRight') { setAuto(false); show(cur + 1); } });
+  // arrastrar para girar: cada 40 px una vista
+  const esc = document.getElementById('escena'); let x0 = null, k0 = 0;
+  esc.addEventListener('pointerdown', e => { x0 = e.clientX; k0 = cur; setAuto(false); esc.setPointerCapture(e.pointerId); });
+  esc.addEventListener('pointermove', e => { if (x0 === null) return; show(k0 + Math.round((x0 - e.clientX) / 40)); });
+  const fin = () => { x0 = null; }; esc.addEventListener('pointerup', fin); esc.addEventListener('pointercancel', fin);
+  show(0); if (matchMedia('(prefers-reduced-motion: reduce)').matches) setAuto(false); else setAuto(true);
+  // nieve
+  const c = document.getElementById('nieve'), g = c.getContext('2d'); let W = 0, H = 0; const P = [];
+  function size() { W = c.width = innerWidth; H = c.height = innerHeight; }
+  const ro = new ResizeObserver(size); ro.observe(document.body); size();
+  for (let i = 0; i < 70; i++) P.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.4, v: .0006 + Math.random() * .0012, d: Math.random() * 6 });
+  let last = 0;
+  function nieve(t) { requestAnimationFrame(nieve); if (t - last < 33) return; last = t; g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.85)';
+    for (const p of P) { p.y += p.v; if (p.y > 1.02) { p.y = -.02; p.x = Math.random(); } const x = (p.x + Math.sin(t / 1600 + p.d) * .01) * W;
+      g.beginPath(); g.arc(x, p.y * H, p.r, 0, 6.283); g.fill(); } }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(nieve);
+}
+</script>
+</body>
+</html>
