@@ -24,6 +24,7 @@ Juguete 3D interactivo con Nubis, la nube del INSIVUMEH. Estira su cara (como en
 | `nubis_base.webp`, `nubis.webp` | Arte original de Nubis |
 | `voz/*.mp3` | Voces de Nubis (Azure). Si falta un archivo, se usa la voz del sistema |
 | `src/` | Código fuente legible |
+| `music/` | Nubis Música: página oficial del proyecto musical (sencillo Soy Nubis) |
 
 ## Cambiar o agregar una voz
 Reemplaza el MP3 en `voz/` con el mismo nombre y vuelve a ejecutar `publicar_nubis.bat`.

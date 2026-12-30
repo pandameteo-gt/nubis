@@ -75,7 +75,7 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Bal
   display:flex;align-items:center;gap:4px;text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .1s,background .15s}
 .lk svg{width:17px;height:17px;flex:none}.lk:active{transform:scale(.94);background:rgba(255,210,60,.4)}
 .lk:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
-@media(max-width:470px){.lk svg{display:none}.lk{padding:0 9px;font-size:12px}#links{flex-wrap:nowrap;gap:4px}}
+@media(max-width:470px){.lk svg{display:none}.lk{padding:0 9px;font-size:12px}#links{gap:4px}}
 #ctrl{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;z-index:4;pointer-events:none}
 .pill{pointer-events:auto;height:44px;padding:0 16px 0 12px;border-radius:22px;border:1px solid var(--line);background:var(--glass);color:#fff;font:800 14px/1 inherit;font-family:inherit;letter-spacing:.6px;
   display:flex;align-items:center;gap:6px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none;transition:background .15s,transform .1s}
@@ -100,6 +100,7 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:"Bal
   <a class="lk" data-lk="linktree" href="https://linktr.ee/insivumeh" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V9M7 13l5-5 5 5M5 8l7-6 7 6"/></svg>Enlaces</a>
   <a class="lk" data-lk="adviento" id="lkAdviento" href="https://pandameteo-gt.github.io/nubis-adviento/?dia=02" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v4M10 16h4"/></svg>Adviento</a>
   <a class="lk" data-lk="bot" href="https://t.me/nubis_ins_bot" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l12-9"/></svg>Nubis Bot</a>
+  <a class="lk" id="lkMusica" href="music/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Nubis Música</a>
 </nav>
 <div id="ctrl">
   <button class="pill" id="fijar" aria-label="Fijar: mantén pulsado"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/></svg>FIJAR</button>
