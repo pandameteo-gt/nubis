@@ -14,7 +14,7 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://pandameteo-gt.github.io/nubis/music/">
 <meta property="og:title" content="Nubis Música · Soy Nubis, sencillo debut">
-<meta property="og:description" content="Página oficial del artista Nubis, de Guatemala. Estreno previsto: 31 de diciembre de 2026. Una producción de Meteo Panda.">
+<meta property="og:description" content="Página oficial del artista Nubis, de Guatemala. Estreno oficial: 31 de diciembre de 2026. Una producción de Meteo Panda.">
 <meta property="og:image" content="https://pandameteo-gt.github.io/nubis/music/portada-soy-nubis.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="640">
@@ -50,6 +50,15 @@ a{color:var(--azul)}
 .estreno{margin:22px 0 26px;padding-left:16px;border-left:5px solid var(--arco)}
 .estreno strong{display:block;font-size:19px}
 .estreno span{display:block}
+.cuenta{margin:0 0 28px}
+.cuenta[hidden]{display:none}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);max-width:440px;background:#0a2f7d;border-radius:12px;padding:14px 4px 12px}
+.nums div{text-align:center}
+.nums div+div{border-left:1px solid rgba(255,255,255,.22)}
+.nums b{display:block;font:800 clamp(36px,6vw,50px)/1 "Baloo 2",sans-serif;font-variant-numeric:tabular-nums;color:var(--arco)}
+.nums span{display:block;font-size:15px;line-height:1.25}
+.nums small{display:block;font-size:13px}
+.cuenta p{margin-top:8px;font-size:15px}
 .portada{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:1;border-radius:8px;justify-self:end;box-shadow:0 24px 50px rgba(5,30,90,.42)}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .sp{display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:8px 22px 8px 14px;border-radius:27px;background:#121212;color:#fff;text-decoration:none;line-height:1.2;font-weight:700}
@@ -116,8 +125,17 @@ footer p+p{margin-top:10px}
         <p class="sub">Sencillo debut: Soy Nubis<br><span lang="en">Debut single: Soy Nubis</span></p>
         <!-- ESTRENO: cambiar este bloque solo después de comprobar que la canción suena en Spotify -->
         <div class="estreno" id="estreno">
-          <strong>Estreno previsto: 31 de diciembre de 2026</strong>
-          <span lang="en">Expected release: December 31, 2026</span>
+          <strong>Estreno oficial: 31 de diciembre de 2026</strong>
+          <span lang="en">Official release: December 31, 2026</span>
+        </div>
+        <div class="cuenta" id="cuenta" hidden>
+          <div class="nums" role="timer" aria-label="Cuenta regresiva para el estreno de Soy Nubis">
+            <div><b id="cd">0</b><span>días<small lang="en">days</small></span></div>
+            <div><b id="ch">00</b><span>horas<small lang="en">hours</small></span></div>
+            <div><b id="cm">00</b><span>minutos<small lang="en">minutes</small></span></div>
+            <div><b id="cs">00</b><span>segundos<small lang="en">seconds</small></span></div>
+          </div>
+          <p>Para la medianoche en Guatemala. <span lang="en">Until midnight in Guatemala.</span></p>
         </div>
         <div class="btns">
           <a class="sp" href="https://open.spotify.com/artist/7yLu8XP0CdELXTnh7Gzlrm" target="_blank" rel="noopener">
@@ -233,6 +251,25 @@ var NUBIS_MUSICA = {
     document.getElementById('yt').replaceChildren(a);
   }
 })(NUBIS_MUSICA);
+
+/* Cuenta regresiva hasta el 31 de diciembre de 2026, 00:00 en Guatemala (UTC-6).
+   Al llegar a cero solo anuncia el día del estreno: no afirma que la canción ya esté disponible. */
+(function () {
+  var fin = Date.parse('2026-12-31T00:00:00-06:00'), caja = document.getElementById('cuenta'), reloj;
+  function dos(n) { return (n < 10 ? '0' : '') + n; }
+  function pon(id, t) { document.getElementById(id).textContent = t; }
+  function paso() {
+    var s = Math.ceil((fin - Date.now()) / 1000);
+    if (s <= 0) {
+      clearInterval(reloj);
+      caja.innerHTML = '<p>Llegó la fecha del estreno. Consulta en Spotify si ya está disponible en tu país.<br><span lang="en">Release day has arrived. Check Spotify for availability in your country.</span></p>';
+    } else {
+      pon('cd', Math.floor(s / 86400)); pon('ch', dos(Math.floor(s / 3600) % 24)); pon('cm', dos(Math.floor(s / 60) % 60)); pon('cs', dos(s % 60));
+    }
+    caja.hidden = false;
+  }
+  reloj = setInterval(paso, 1000); paso();
+})();
 </script>
 </body>
 </html>
