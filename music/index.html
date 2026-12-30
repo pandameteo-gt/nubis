@@ -167,7 +167,7 @@ footer p+p{margin-top:10px}
         <span lang="en">The official music video will be posted here</span>
       </div>
     </div>
-    <p class="yt" id="yt">YouTube: enlace por anunciar. <span class="en" lang="en">Link to be announced.</span></p>
+    <p class="yt" id="yt">Este es un adelanto. El video completo llega el 31 de diciembre. <span class="en" lang="en">This is a preview. The full video arrives on December 31.</span></p>
   </div>
 </section>
 
@@ -177,15 +177,15 @@ footer p+p{margin-top:10px}
     <div class="dos">
       <div>
         <h3>Español</h3>
-        <p>Nubis es una nube guatemalteca, curiosa y alegre. Es un personaje educativo que explora la meteorología, la naturaleza, la ciencia y los valores humanos por medio de historias, animaciones y música.</p>
-        <p>Su primer sencillo, Soy Nubis, es una canción pop que lo presenta como artista.</p>
-        <p>El proyecto musical Nubis es una producción de Meteo Panda. Es distinto de la actividad institucional de INSIVUMEH, y su música no es una comunicación oficial de esa institución.</p>
+        <p>¡Hola! Soy Nubis, una nube guatemalteca curiosa y alegre. Me encanta mirar el cielo y contarte lo que descubro sobre el tiempo, la naturaleza y la ciencia, con historias, animaciones y música.</p>
+        <p>Soy Nubis es mi primera canción. Es pop con aire retro de los años 60 y 70, melodías nostálgicas y paisajes de Guatemala.</p>
+        <p>Mi música es una producción de Meteo Panda. Es distinta de la actividad institucional de INSIVUMEH y no es una comunicación oficial de esa institución.</p>
       </div>
       <div lang="en">
         <h3>English</h3>
-        <p>Nubis is a curious, cheerful cloud from Guatemala: an educational character who explores weather, nature, science and human values through stories, animation and music.</p>
-        <p>The debut single, Soy Nubis (“I Am Nubis”), is a pop song that introduces Nubis as an artist.</p>
-        <p>The Nubis music project is a Meteo Panda production. It is separate from the institutional work of INSIVUMEH, Guatemala’s weather and earth science institute, and its music is not an official communication of that institution.</p>
+        <p>Hi! I’m Nubis, a curious, cheerful cloud from Guatemala. I love watching the sky and sharing what I discover about weather, nature and science through stories, animation and music.</p>
+        <p>Soy Nubis (“I Am Nubis”) is my first song. It’s pop with a retro 60s and 70s feel, nostalgic melodies and Guatemalan landscapes.</p>
+        <p>My music is a Meteo Panda production. It is separate from the institutional work of INSIVUMEH, Guatemala’s weather and earth science institute, and is not an official communication of that institution.</p>
       </div>
     </div>
   </div>
@@ -233,7 +233,8 @@ footer p+p{margin-top:10px}
 var NUBIS_MUSICA = {
   video: 'soy-nubis-adelanto.mp4',        // ejemplo: 'soy-nubis-web.mp4'
   poster: 'soy-nubis-poster.jpg',       // ejemplo: 'soy-nubis-poster.jpg'
-  youtube: ''       // ejemplo: 'https://www.youtube.com/watch?v=...'
+  youtube: 'https://www.youtube.com/watch?v=cKBqufm0NW0',
+  estreno: '2026-12-31T00:00:00-06:00'   // antes: adelanto local; desde esta hora: videoclip completo de YouTube
 };
 (function (c) {
   if (c.video) {
@@ -244,12 +245,21 @@ var NUBIS_MUSICA = {
     v.src = c.video;
     document.getElementById('marco').replaceChildren(v);
   }
-  if (/^https:\/\/(www\.youtube\.com|youtu\.be)\//.test(c.youtube)) {
+  var id = (/[?&]v=([\w-]{11})/.exec(c.youtube) || [])[1];
+  if (!id) return;
+  function completo() {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0';
+    f.title = 'Videoclip oficial de Soy Nubis'; f.allow = 'fullscreen; encrypted-media; picture-in-picture';
+    f.allowFullscreen = true; f.loading = 'lazy'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    document.getElementById('marco').replaceChildren(f);
     var a = document.createElement('a');
     a.href = c.youtube; a.target = '_blank'; a.rel = 'noopener';
     a.textContent = 'Ver el videoclip en YouTube / Watch on YouTube';
     document.getElementById('yt').replaceChildren(a);
   }
+  var falta = Date.parse(c.estreno) - Date.now();
+  if (falta <= 0) completo(); else setTimeout(completo, Math.min(falta, 2147483647));
 })(NUBIS_MUSICA);
 
 /* Cuenta regresiva hasta el 31 de diciembre de 2026, 00:00 en Guatemala (UTC-6).
