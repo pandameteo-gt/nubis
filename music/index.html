@@ -135,7 +135,7 @@ footer p+p{margin-top:10px}
             <div><b id="cm">00</b><span>minutos<small lang="en">minutes</small></span></div>
             <div><b id="cs">00</b><span>segundos<small lang="en">seconds</small></span></div>
           </div>
-          <p>Para la medianoche en Guatemala. <span lang="en">Until midnight in Guatemala.</span></p>
+          <p id="meta">Faltan para la canción, a la medianoche en Guatemala. <span lang="en">Until the song, at midnight in Guatemala.</span></p>
         </div>
         <div class="btns">
           <a class="sp" href="https://open.spotify.com/artist/7yLu8XP0CdELXTnh7Gzlrm" target="_blank" rel="noopener">
@@ -262,18 +262,25 @@ var NUBIS_MUSICA = {
   if (falta <= 0) completo(); else setTimeout(completo, Math.min(falta, 2147483647));
 })(NUBIS_MUSICA);
 
-/* Cuenta regresiva hasta el 31 de diciembre de 2026, 00:00 en Guatemala (UTC-6).
-   Al llegar a cero solo anuncia el día del estreno: no afirma que la canción ya esté disponible. */
+/* Cuenta regresiva en dos etapas, hora de Guatemala (UTC-6):
+   1) la canción, 31 de diciembre de 2026 a las 00:00; 2) el videoclip completo, 1 de enero de 2027 a las 00:00.
+   No afirma que la canción ya esté disponible: invita a comprobarlo en Spotify. */
 (function () {
-  var fin = Date.parse('2026-12-31T00:00:00-06:00'), caja = document.getElementById('cuenta'), reloj;
+  var cancion = Date.parse('2026-12-31T00:00:00-06:00'), video = Date.parse(NUBIS_MUSICA.estreno);
+  var caja = document.getElementById('cuenta'), reloj, etapa = 1;
   function dos(n) { return (n < 10 ? '0' : '') + n; }
   function pon(id, t) { document.getElementById(id).textContent = t; }
   function paso() {
-    var s = Math.ceil((fin - Date.now()) / 1000);
+    var ahora = Date.now(), fin = ahora < cancion ? cancion : video, s = Math.ceil((fin - ahora) / 1000);
     if (s <= 0) {
       clearInterval(reloj);
-      caja.innerHTML = '<p>Llegó la fecha del estreno. Consulta en Spotify si ya está disponible en tu país.<br><span lang="en">Release day has arrived. Check Spotify for availability in your country.</span></p>';
+      caja.innerHTML = '<p>La fecha del estreno ya llegó. Consulta la canción en Spotify y mira el videoclip aquí abajo.<br><span lang="en">Release day has arrived. Check Spotify for the song and watch the video below.</span></p>';
     } else {
+      if (fin === video && etapa === 1) {
+        etapa = 2;
+        document.getElementById('meta').innerHTML = 'Faltan para el videoclip completo, el 1 de enero de 2027. Consulta en Spotify si la canción ya está disponible en tu país. <span lang="en">Until the full music video, January 1, 2027. Check Spotify for the song in your country.</span>';
+        document.querySelector('.nums').setAttribute('aria-label', 'Cuenta regresiva para el videoclip de Soy Nubis');
+      }
       pon('cd', Math.floor(s / 86400)); pon('ch', dos(Math.floor(s / 3600) % 24)); pon('cm', dos(Math.floor(s / 60) % 60)); pon('cs', dos(s % 60));
     }
     caja.hidden = false;
